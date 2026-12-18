@@ -6,6 +6,8 @@ Anirudh Bharadwaj Ramesh · [LinkedIn](https://www.linkedin.com/in/anirudh-bhara
 A convolutional neural network that identifies **38 classes of healthy and diseased crop leaves** from a single photo,
 with a Streamlit web app where you upload a leaf image and get a diagnosis in seconds.
 
+![Sample leaves from 8 of the 38 classes](home_page.jpeg)
+
 ## Results
 
 | Metric | Score |
@@ -22,8 +24,8 @@ The full 38 × 38 confusion matrix is in [`images/confusion_matrix.png`](images/
 
 [New Plant Diseases Dataset](https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset) (Kaggle), an augmented version of PlantVillage:
 about 87,000 RGB leaf images across 14 crops (apple, corn, grape, potato, tomato and others) and 38 healthy or disease classes,
-split 80/20 into training and validation, plus 33 test images. The dataset is not included in this repo; download it from Kaggle
-and place the `train`, `valid` and `test` folders next to the notebooks.
+split 80/20 into training and validation, plus 33 test images. Only the 33 test images are included here (in `test/test/`);
+download the full dataset from Kaggle and place the `train` and `valid` folders next to the notebooks to retrain.
 
 ## Model
 
@@ -47,6 +49,8 @@ evaluates the custom CNN above.
 | `app.py` | Streamlit web app: Home, About and Disease Recognition (upload an image, get a prediction) |
 | `docs/project_presentation.pdf` | Project presentation: problem, objectives, architecture, diagrams and results |
 | `images/` | Accuracy curve and confusion matrix from the training notebook |
+| `test/test/` | The dataset's 33 test images, so the test notebook and the app work out of the box |
+| `home_page.jpeg` | Banner shown on the app's Home page (sample leaves from the dataset) |
 
 ## Running it
 
