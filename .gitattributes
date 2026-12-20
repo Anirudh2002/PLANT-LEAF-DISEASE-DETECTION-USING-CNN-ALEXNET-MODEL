@@ -1,0 +1,3 @@
+# Language stats: notebook files are mostly saved outputs (plots, logs) stored as JSON,
+# so leave them out of the repo language bar. The Python code lives in src/ and app.py.
+*.ipynb linguist-detectable=false

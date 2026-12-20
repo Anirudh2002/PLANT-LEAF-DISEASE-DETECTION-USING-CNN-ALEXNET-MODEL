@@ -46,6 +46,8 @@ evaluates the custom CNN above.
 |---|---|
 | `train_plant_disease_model.ipynb` | Data loading, model building, training, evaluation (classification report, confusion matrix) |
 | `test_plant_disease_model.ipynb` | Loads the trained model and predicts the disease for a single test image |
+| `src/plant_disease/` | The notebook pipeline as a Python package: `train.py`, `evaluate.py` and `predict.py` command-line scripts sharing one model definition |
+| `tests/` | Pytest checks for the class list, top-k ranking, bundled images and model shape |
 | `app.py` | Streamlit web app: Home, About and Disease Recognition (upload an image, get a prediction) |
 | `docs/project_presentation.pdf` | Project presentation: problem, objectives, architecture, diagrams and results |
 | `images/` | Accuracy curve and confusion matrix from the training notebook |
@@ -61,6 +63,18 @@ streamlit run app.py                               # web app (needs the saved mo
 ```
 
 The trained model file (`trained_plant_disease_model.keras`) is not committed; running the training notebook creates it.
+
+### As Python scripts
+
+The same pipeline runs without Jupyter, from the project root:
+
+```bash
+export PYTHONPATH=src
+python -m plant_disease.train --epochs 10 --plot-out accuracy_curve.png   # train and save the model
+python -m plant_disease.evaluate --cm-out confusion_matrix.png            # accuracy, per class report, confusion matrix
+python -m plant_disease.predict test/test --top 3                         # diagnose every test image
+python -m pytest tests                                                    # quick checks, no dataset needed
+```
 
 ## Tech stack
 
