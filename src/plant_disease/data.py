@@ -48,6 +48,8 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp"}
 def list_images(path):
     """Return a sorted list of image files for a single file or a folder of images."""
     path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"'{path}' does not exist")
     if path.is_file():
         return [path]
     return sorted(p for p in path.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)

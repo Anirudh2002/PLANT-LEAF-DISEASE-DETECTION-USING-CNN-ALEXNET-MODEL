@@ -1,5 +1,6 @@
 """Quick checks that need no dataset or trained model."""
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -44,3 +45,46 @@ def test_model_shape():
     assert model.input_shape == (None, 128, 128, 3)
     assert model.output_shape == (None, 38)
     assert 7_500_000 < model.count_params() < 8_200_000
+
+
+def test_top_k_rejects_k_below_one():
+    with pytest.raises(ValueError):
+        top_k([0.5, 0.5], k=0)
+
+
+def test_top_k_caps_at_number_of_classes():
+    probs = [1 / 38] * 38
+    assert len(top_k(probs, k=50)) == 38
+
+
+@pytest.mark.parametrize("value", ["0", "-2", "39", "three"])
+def test_top_flag_rejects_bad_values(value):
+    from plant_disease.predict import positive_top
+
+    with pytest.raises(argparse.ArgumentTypeError):
+        positive_top(value)
+
+
+def test_top_flag_accepts_valid_values():
+    from plant_disease.predict import positive_top
+
+    assert positive_top("1") == 1
+    assert positive_top("38") == 38
+
+
+def test_list_images_missing_path_raises(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        list_images(tmp_path / "nope")
+
+
+def test_list_images_skips_non_images(tmp_path):
+    (tmp_path / "leaf.JPG").write_bytes(b"")
+    (tmp_path / "notes.txt").write_text("x")
+    assert [p.name for p in list_images(tmp_path)] == ["leaf.JPG"]
+
+
+def test_predict_cli_errors_on_empty_folder(tmp_path):
+    from plant_disease.predict import main
+
+    with pytest.raises(SystemExit):
+        main([str(tmp_path)])
