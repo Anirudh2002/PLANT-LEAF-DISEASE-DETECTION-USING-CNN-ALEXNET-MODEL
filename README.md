@@ -47,7 +47,7 @@ evaluates the custom CNN above.
 | `train_plant_disease_model.ipynb` | Data loading, model building, training, evaluation (classification report, confusion matrix) |
 | `test_plant_disease_model.ipynb` | Loads the trained model and predicts the disease for a single test image |
 | `src/plant_disease/` | The notebook pipeline as a Python package: `train.py`, `evaluate.py` and `predict.py` command-line scripts sharing one model definition |
-| `tests/` | Pytest checks for the class list, top-k ranking, bundled images and model shape |
+| `tests/` | Pytest checks for the class list, top-k ranking, bundled images, model shape, `predict.py` input, and the evaluation and training helpers |
 | `app.py` | Streamlit web app: Home, About and Disease Recognition (upload an image, get a prediction) |
 | `docs/project_presentation.pdf` | Project presentation: problem, objectives, architecture, diagrams and results |
 | `images/` | Accuracy curve and confusion matrix from the training notebook |
