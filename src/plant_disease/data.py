@@ -52,4 +52,6 @@ def list_images(path):
         raise FileNotFoundError(f"'{path}' does not exist")
     if path.is_file():
         return [path]
-    return sorted(p for p in path.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
+    return sorted(
+        p for p in path.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES
+    )
