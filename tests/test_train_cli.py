@@ -43,3 +43,74 @@ def test_cli_exits_before_loading_data(flags, monkeypatch):
     with pytest.raises(SystemExit) as exc:
         train.main(flags)
     assert exc.value.code == 2
+
+
+class FakeDataset:
+    class_names = ["Apple___healthy", "Grape___healthy"]
+
+
+class FakeHistory:
+    history = {"accuracy": [0.5, 0.75], "val_accuracy": [0.4, 0.5],
+               "loss": [1.0, 0.5], "val_loss": [1.2, 0.9]}
+
+
+class FakeModel:
+    def __init__(self):
+        self.fit_args = None
+        self.saved_to = None
+
+    def summary(self):
+        pass
+
+    def fit(self, train_set, validation_data=None, epochs=None):
+        self.fit_args = (train_set, validation_data, epochs)
+        return FakeHistory()
+
+    def evaluate(self, dataset):
+        return 0.1, 0.9
+
+    def save(self, path):
+        self.saved_to = path
+
+
+@pytest.fixture
+def fake_training(monkeypatch):
+    train_set, valid_set, model = FakeDataset(), FakeDataset(), FakeModel()
+    built = {}
+
+    def build(num_classes, learning_rate):
+        built.update(num_classes=num_classes, learning_rate=learning_rate)
+        return model
+
+    monkeypatch.setattr(train, "load_train_and_valid", lambda t, v: (train_set, valid_set))
+    monkeypatch.setattr(train, "build_model", build)
+    return model, built, train_set, valid_set
+
+
+def test_main_trains_and_writes_history(fake_training, tmp_path):
+    import json
+
+    model, built, train_set, valid_set = fake_training
+    history_out = tmp_path / "hist.json"
+    model_out = tmp_path / "model.keras"
+
+    train.main(["--epochs", "2", "--lr", "0.001",
+                "--model-out", str(model_out), "--history-out", str(history_out)])
+
+    assert built == {"num_classes": 2, "learning_rate": 0.001}
+    assert model.fit_args == (train_set, valid_set, 2)
+    assert model.saved_to == model_out
+    assert json.loads(history_out.read_text()) == FakeHistory.history
+
+
+def test_main_saves_plot_only_when_asked(fake_training, tmp_path):
+    pytest.importorskip("matplotlib")
+    plot_out = tmp_path / "curve.png"
+    common = ["--model-out", str(tmp_path / "m.keras"),
+              "--history-out", str(tmp_path / "h.json")]
+
+    train.main(common)
+    assert not plot_out.exists()
+
+    train.main(common + ["--plot-out", str(plot_out)])
+    assert plot_out.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
